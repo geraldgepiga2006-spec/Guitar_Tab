@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Guitar Tab Manager</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background:#fff;
+      color:  #000000;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+    .title-box {
+      text-align: center;
+    }
+    .title-box h1 {
+      margin: 0;
+    }
+    .title-box p {
+      margin: 0;
+      font-size: 14px;
+      color: #555;
+    }
+    .guitar {
+      font-size: 50px; /* static emoji */
+    }
+    .container {
+      width: 80%;
+      margin: 20px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    textarea {
+      width: 100%;
+      height: 150px;
+      margin-bottom: 10px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+    button {
+      background: #333;
+      color: #fff;
+      padding: 10px 15px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-right: 10px;
+    }
+    button:hover {
+      background: #555;
+    }
+    .tab-list {
+      margin-top: 20px;
+    }
+    .tab-item {
+      background: #eee;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+    }
+    .tab-item h3 {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-box">
+      <h1>Guitar Tab Manager</h1>
+      <p>Organize your tabs and share with your friends</p>
+    </div>
+    <div class="guitar">🎸</div>
+  </header>
+
+  <div class="container">
+    <h2>Add a New Tab</h2>
+    <input type="text" id="title" placeholder="Song Title" style="width:100%; padding:10px; margin-bottom:10px;">
+    <textarea id="tabContent" placeholder="Write your guitar tab here..."></textarea>
+    <button onclick="addTab()">Save Tab</button>
+    <button onclick="savePDF()">Export to PDF</button>
+
+    <div class="tab-list" id="tabList">
+      <h2>Saved Tabs</h2>
+      <!-- Tabs will appear here -->
+    </div>
+  </div>
+
+  <!-- jsPDF library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const tabList = document.getElementById('tabList');
+
+    function addTab() {
+      const title = document.getElementById('title').value.trim();
+      const content = document.getElementById('tabContent').value.trim();
+
+      if (title === "" || content === "") {
+        alert("Please enter both a title and tab content.");
+        return;
+      }
+
+      const tabItem = document.createElement('div');
+      tabItem.className = 'tab-item';
+
+      tabItem.innerHTML = `
+        <h3>${title}</h3>
+        <pre>${content}</pre>
+        <button onclick="deleteTab(this)">Delete</button>
+      `;
+
+      tabList.appendChild(tabItem);
+
+      // Clear inputs
+      document.getElementById('title').value = "";
+      document.getElementById('tabContent').value = "";
+    }
+
+    function deleteTab(button) {
+      button.parentElement.remove();
+    }
+
+    function savePDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const tabs = document.querySelectorAll('.tab-item');
+
+      tabs.forEach((tab, index) => {
+        const title = tab.querySelector('h3').innerText;
+        const content = tab.querySelector('pre').innerText;
+
+        // Use Courier font for alignment
+        doc.setFont("courier", "normal");
+
+        // Tab title
+        doc.setFontSize(14);
+        doc.text(title, 10, 35);
+
+        // Tab content
+        doc.setFontSize(12);
+        let lines = doc.splitTextToSize(content, 180);
+        doc.text(lines, 10, 50);
+
+        if (index < tabs.length - 1) {
+          doc.addPage();
+        }
+      });
+
+      doc.save("guitar-tabs.pdf");
+    }
+  </script>
+</body>
+</html>
